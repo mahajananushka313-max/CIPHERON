@@ -62,10 +62,12 @@ def record_security_event(
     created_at: Optional[datetime] = None,
 ) -> SecurityEvent:
     """Persist an inspection event to SQLite after scrubbing raw passwords, API keys, and PII."""
-    safe_prompt = scrub_sensitive_for_storage(analysis.raw_text, analysis.matches)
-    safe_sanitized_prompt = scrub_sensitive_for_storage(analysis.sanitized_text, analysis.matches)
-    safe_response = _scrub_response_text(response_text)
-    safe_sanitized_response = _scrub_response_text(sanitized_response)
+    safe_prompt = scrub_sensitive_for_storage(analysis.raw_text, analysis.matches)[:4000]
+    safe_sanitized_prompt = scrub_sensitive_for_storage(analysis.sanitized_text, analysis.matches)[:4000]
+    safe_response = (_scrub_response_text(response_text) or "")[:4000] if response_text is not None else None
+    safe_sanitized_response = (
+        (_scrub_response_text(sanitized_response) or "")[:4000] if sanitized_response is not None else None
+    )
 
     matches_payload = []
     for span in analyzer.serialize_matches(analysis.matches):

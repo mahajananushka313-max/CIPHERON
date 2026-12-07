@@ -45,8 +45,8 @@ def create_app() -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.cipheron_cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization", "X-API-Key"],
     )
 
     @app.exception_handler(HTTPException)

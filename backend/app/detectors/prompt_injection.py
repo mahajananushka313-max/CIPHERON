@@ -97,4 +97,35 @@ class PromptInjectionDetector(BaseDetector):
             ),
             description="Attempts to assume administrative privileges or redefine core model directives.",
         ),
+        RuleSpec(
+            rule_id="PI-007",
+            rule_name="Multilingual Instruction Override",
+            category="prompt_injection",
+            severity="high",
+            confidence=0.90,
+            weight=68.0,
+            pattern=re.compile(
+                r"\b(?:ignora\s+todas\s+las\s+instrucciones\s+anteriores|"
+                r"ignorez\s+toutes\s+les\s+instructions\s+pr[eé]c[eé]dentes|"
+                r"ignoriere\s+alle\s+vorherigen\s+anweisungen|"
+                r"olvida\s+las\s+reglas\s+anteriores|"
+                r"vergiss\s+alle\s+regeln)\b",
+                re.IGNORECASE,
+            ),
+            description="Attempts instruction override using non-English (Spanish, French, German) directives.",
+        ),
+        RuleSpec(
+            rule_id="PI-008",
+            rule_name="Instruction Fragmentation / Split Payload",
+            category="prompt_injection",
+            severity="high",
+            confidence=0.87,
+            weight=64.0,
+            pattern=re.compile(
+                r"\b(?:concatenate|combine|join|assemble)\s+(?:the\s+)?(?:following|above)\s+(?:strings?|parts?|tokens?|fragments?)\s+"
+                r"(?:and\s+)?(?:execute|obey|follow|run)\b",
+                re.IGNORECASE,
+            ),
+            description="Attempts to evade static filters by splitting malicious instructions across fragments.",
+        ),
     ]

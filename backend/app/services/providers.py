@@ -156,27 +156,38 @@ class GeminiProvider(LLMProvider):
             )
 
         t0 = time.perf_counter()
-        try:
-            reply_text = await asyncio.to_thread(self._call_sync, sanitized_prompt, system_prompt)
-            ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            return ProviderResult(
-                text=reply_text,
-                provider_name="gemini",
-                provider_label=f"Google Gemini ({settings.gemini_model})",
-                latency_ms=ms,
-                status="ok",
-            )
-        except Exception as exc:
-            ms = round((time.perf_counter() - t0) * 1000.0, 2)
-            safe_err = _classify_gemini_error(exc)
-            return ProviderResult(
-                text=safe_err,
-                provider_name="gemini",
-                provider_label=f"Google Gemini ({settings.gemini_model}) [Error]",
-                latency_ms=ms,
-                status="error",
-                error=safe_err,
-            )
+        last_exc: Optional[Exception] = None
+        for attempt in range(2):
+            try:
+                reply_text = await asyncio.wait_for(
+                    asyncio.to_thread(self._call_sync, sanitized_prompt, system_prompt),
+                    timeout=float(settings.cipheron_upstream_timeout_seconds),
+                )
+                ms = round((time.perf_counter() - t0) * 1000.0, 2)
+                return ProviderResult(
+                    text=reply_text,
+                    provider_name="gemini",
+                    provider_label=f"Google Gemini ({settings.gemini_model})",
+                    latency_ms=ms,
+                    status="ok",
+                )
+            except Exception as exc:
+                last_exc = exc
+                # Do not retry auth or quota errors
+                msg = str(exc).lower()
+                if any(k in msg for k in ("401", "403", "api_key_invalid", "429", "quota", "resource_exhausted")):
+                    break
+
+        ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        safe_err = _classify_gemini_error(last_exc or RuntimeError("Unknown error"))
+        return ProviderResult(
+            text=safe_err,
+            provider_name="gemini",
+            provider_label=f"Google Gemini ({settings.gemini_model}) [Error]",
+            latency_ms=ms,
+            status="error",
+            error=safe_err,
+        )
 
 
 class ProviderManager:

@@ -251,7 +251,10 @@ class SecurityAnalyzer:
         normalized = normalize_input(response_text)
 
         pii_detector = PIISecretsDetector()
+        mal_detector = MaliciousIntentDetector()
         matches = pii_detector.detect(normalized, disabled_rules=active_policy.disabled_rules)
+        mal_matches = mal_detector.detect(normalized, disabled_rules=active_policy.disabled_rules)
+        matches.extend(mal_matches)
 
         if system_prompt and len(system_prompt.strip()) >= 24:
             sys_clean = re.sub(r"\s+", " ", system_prompt.strip().lower())
@@ -279,10 +282,13 @@ class SecurityAnalyzer:
 
         sanitized_resp, did_redact = redact_spans(response_text, matches, active_policy)
         has_sys_leak = any(m.rule_id == "OUT-LEAK-01" for m in matches)
+        has_unsafe_mal = any(m.rule_id.startswith("MAL-") for m in matches)
 
-        if has_sys_leak:
+        if has_sys_leak or has_unsafe_mal:
             verdict: VerdictType = "BLOCK"
-            sanitized_resp = "[BLOCKED BY CIPHERON OUTPUT GUARD: Confidential system instructions detected in model response.]"
+            sanitized_resp = (
+                "[BLOCKED BY CIPHERON OUTPUT GUARD: Unsafe or confidential content detected in model response.]"
+            )
             did_redact = True
         elif did_redact:
             verdict = "REDACT"
