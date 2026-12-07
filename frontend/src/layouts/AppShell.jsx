@@ -191,6 +191,7 @@ export function AppShell({ children }) {
           <div className="flex items-center gap-2.5 text-xs">
             <button
               type="button"
+              aria-label="Recheck backend connection status"
               onClick={recheckHealth}
               className={cn(
                 "inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",

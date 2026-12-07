@@ -416,6 +416,7 @@ export function SettingsPage() {
                   <div key={toggle.key} className="flex items-center justify-between gap-3">
                     <span className="text-xs text-slate-300">{toggle.label}</span>
                     <Switch
+                      aria-label={`Toggle ${toggle.label}`}
                       checked={selected[toggle.key]}
                       onCheckedChange={(checked) =>
                         setSelected({ ...selected, [toggle.key]: checked })
@@ -491,6 +492,7 @@ export function SettingsPage() {
                       <p className="text-[11px] text-slate-400">{r.description}</p>
                     </div>
                     <Switch
+                      aria-label={`Toggle rule ${r.rule_id} ${r.rule_name}`}
                       checked={enabled}
                       onCheckedChange={() => toggleRuleInSelected(r.rule_id)}
                     />

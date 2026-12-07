@@ -146,6 +146,7 @@ export function LogsPage() {
             <div className="relative">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
               <Input
+                aria-label="Search security logs by prompt text or scan ID"
                 placeholder="Search prompt text or scan ID..."
                 value={search}
                 onChange={(e) => {
@@ -299,6 +300,7 @@ export function LogsPage() {
                       <TableCell>
                         <button
                           type="button"
+                          aria-label={`Delete security event ${ev.id}`}
                           title="Delete log"
                           onClick={(e) => handleDeleteRow(e, ev.id)}
                           className="cursor-pointer rounded p-1 text-slate-500 hover:bg-red-500/15 hover:text-red-400"
