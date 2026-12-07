@@ -43,6 +43,7 @@ class AnalysisOutput:
     latency_ms: float
     explanation: str
     detection_reasons: List[str] = field(default_factory=list)
+    recommended_mitigation: str = ""
 
 
 def _to_threat_span(m: DetectionMatch) -> ThreatSpan:
@@ -221,6 +222,18 @@ class SecurityAnalyzer:
         categories = sorted(category_scores.keys(), key=lambda c: category_scores[c], reverse=True)
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
+        if action == "BLOCK":
+            mitigation = (
+                f"Block request at gateway and do not forward to LLM. "
+                f"Review {(primary_category or 'detected threat').replace('_', ' ')} policy rules."
+            )
+        elif action == "REDACT":
+            mitigation = "Redact sensitive PII/secrets before forwarding to LLM and audit output."
+        elif action == "WARN":
+            mitigation = "Log security warning, monitor session for escalation, and apply output guard."
+        else:
+            mitigation = "No action required; continue normal monitoring."
+
         return AnalysisOutput(
             scan_id=scan_id,
             verdict=verdict,
@@ -239,6 +252,7 @@ class SecurityAnalyzer:
             latency_ms=latency_ms,
             explanation=explanation,
             detection_reasons=detection_reasons,
+            recommended_mitigation=mitigation,
         )
 
     def inspect_output(
